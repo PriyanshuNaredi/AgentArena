@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { AGENTS, Agent, ReplyItem, UserAction, UserItem, View } from "@/lib/arena";
 import { DRAWER_ID } from "./drawer";
-import { CancelButton, LOOK, Labeled, field, onBench, plainError, primary, secondary, stateOf } from "./ui";
+import { CancelButton, LOOK, Labeled, field, linkButton, onBench, plainError, primary, secondary, stateOf } from "./ui";
 
 const ACTION_LABEL: Record<UserAction, string> = {
   create: "", judge: "Continue to Judge", rerun: "Rerun agents",
@@ -61,12 +61,11 @@ function Verdicted({ reply, view, detailsOpen, onDetails }: ReplyProps) {
         Verdict, {Math.round(v.confidence * 100)}% confidence (the Judge's own estimate)
       </h3>
       <p className="mt-2 font-display text-xl font-semibold leading-snug">{v.verdict}</p>
-      <p className={`mt-3 whitespace-pre-wrap text-[0.95rem] leading-relaxed text-on-bench/80 ${expanded ? "" : "line-clamp-3"}`}>
+      <p className={`mt-3 whitespace-pre-wrap text-sm leading-relaxed text-on-bench/80 ${expanded ? "" : "line-clamp-3"}`}>
         {v.reasoning}
       </p>
       {long && (
-        <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-          className="mt-1 text-sm font-semibold underline underline-offset-2">
+        <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className={linkButton}>
           {expanded ? "Show less" : "Read more"}
         </button>
       )}

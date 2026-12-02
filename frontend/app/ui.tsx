@@ -3,11 +3,13 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { Agent, AgentOutput } from "@/lib/arena";
 
-export const button = "rounded-full px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40";
+export const button = "rounded-full px-5 py-2.5 text-sm font-semibold min-h-10 disabled:cursor-not-allowed disabled:opacity-40";
 export const primary = `${button} bg-action text-on-action enabled:hover:bg-action/85`;
 export const secondary = `${button} border border-ink/25 bg-surface enabled:hover:border-ink`;
 // For buttons that sit on the Judge's dark (or, in dark mode, light) surface.
 export const onBench = `${button} border border-on-bench/40 enabled:hover:border-on-bench`;
+// Text-sized toggle: grows the hit area to 40px without changing the visual height.
+export const linkButton = "inline-flex items-center min-h-10 -my-2 px-1 -mx-1 text-sm font-semibold underline underline-offset-2";
 export const field = "w-full rounded-lg border border-ink/45 bg-surface p-3 text-sm placeholder:text-muted";
 
 export const LOOK: Record<Agent, { role: string; dot: string; bar: string }> = {

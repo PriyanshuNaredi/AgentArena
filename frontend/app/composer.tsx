@@ -41,8 +41,8 @@ export function Composer(p: Props) {
           </Labeled>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <button className={primary} onClick={p.onStart} disabled={!canStart}>Start debate</button>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="size-4 accent-ink" checked={p.review}
+            <label className="flex min-h-10 items-center gap-2 text-sm">
+              <input type="checkbox" className="size-5 accent-ink" checked={p.review}
                 onChange={(e) => p.setReview(e.target.checked)} />
               Let me review before the Judge
             </label>
