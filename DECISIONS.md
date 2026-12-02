@@ -96,7 +96,7 @@ status is still the expected one. A lock covers the capacity check.
 ## D18. Safety and cost limits
 **Why:** Every run spends money. Input length, concurrent runs, runs per minute, rounds and
 judgements are capped. Prompts mark user and agent text as material and escape `<`. Agent output
-renders as Markdown with raw HTML ignored and images blocked.
+renders as Markdown (tables through `remark-gfm`) with raw HTML ignored and images blocked.
 **Cost:** Prompt injection is reduced, not prevented. The rate limit is global, not per user.
 
 ## D19. Next.js proxies the API
@@ -106,6 +106,25 @@ and no CORS setup is needed.
 
 ## D20. UI state is a reducer over events
 **Why:** One code path for live updates and replay. Duplicate events are ignored by id.
+
+## D21. `user_message` event, one reply per graph execution
+**Why:** A chat needs the person's side of the log, so a reload rebuilds the same conversation.
+The API publishes `user_message` (action, text, agent, instruction) on create, resume and
+follow-up, after the request is accepted and before the run's own events. A rejected request
+publishes nothing. The reducer opens one Judge reply per execution, from that message to the
+status that ends it. Reconsider therefore gives a second reply for the same round.
+**Cost:** Runs from before the event have no request messages. The UI shows their problem, taken
+from `GET /api/runs/{id}`, as the first message and opens a reply at each run start.
+
+## D22. Details in a drawer, not in the chat
+**Why:** Three long answers do not belong in a conversation. The chat keeps the verdict and the
+live status. The drawer holds each agent's score and full answer, and streams them during a run.
+**Cost:** The answers are one click away.
+
+## D23. Follow-ups are constraints or Judge feedback
+**Why:** The graph has no chat memory. "Ask the Judge" sends feedback to the Judge only. "Debate
+again" turns the text into a constraint for a new round. Presenting this as free conversation
+would promise something the agents do not do.
 
 ## Behaviour worth remembering
 - "Review before the Judge" applies to the first execution only. Use Pause for later rounds.

@@ -33,6 +33,22 @@ If you set `API_TOKEN` in the backend, put the same value in `frontend/.env.loca
 
     cd backend && pytest
 
+## The screen
+
+A chat. Your problem is a message. The Judge's reply shows the verdict, its confidence, a short
+reasoning preview and a **Show details** button. While a run is going, the reply shows each
+agent's status, **Pause** and **Cancel** (two clicks). When paused, it holds the guidance fields,
+**Continue to Judge** and **Rerun agents**.
+
+**Show details** opens a drawer on the right (full screen on a phone). It has one tab per agent
+with the Judge's score and the full answer, then the open questions. While a run is going it
+streams the answers.
+
+The box at the bottom has two choices once a run has ended: **Ask the Judge** (feedback for the
+Judge, no agent reruns) and **Debate again** (a new round; your text becomes a constraint, with an
+optional agent redirect). This is not free conversation: the agents never see your text as a chat
+message. **New chat** clears the screen. There is no list of past chats.
+
 ## Graph
 
     START -> start_round -> [proposer | skeptic | verifier] -> check_pause -> judge -> END
@@ -46,7 +62,7 @@ If you set `API_TOKEN` in the backend, put the same value in `frontend/.env.loca
 |---|---|
 | `POST /api/runs` | Start a debate |
 | `GET /api/runs/{id}` | Status and graph state |
-| `GET /api/runs/{id}/events` | SSE stream, resumable with `Last-Event-ID` |
+| `GET /api/runs/{id}/events` | SSE stream, resumable with `Last-Event-ID`. Starts each execution with a `user_message` event (`action`: `create`, `judge`, `rerun`, `reconsider` or `new_round`, plus `text`, `agent`, `instruction`) |
 | `POST /api/runs/{id}/pause` | Pause before the Judge |
 | `POST /api/runs/{id}/resume` | `action`: `judge` or `rerun`, with optional guidance |
 | `POST /api/runs/{id}/followup` | `action`: `reconsider` or `new_round` |
@@ -58,7 +74,8 @@ If you set `API_TOKEN` in the backend, put the same value in `frontend/.env.loca
 2. `backend/app/runner.py` (background execution, event publishing)
 3. `backend/app/main.py` (API and SSE)
 4. `backend/tests/test_api.py` (each behaviour, as an example)
-5. `frontend/lib/arena.ts` (events to screen)
+5. `frontend/lib/arena.ts` (events to a timeline of messages and replies)
+6. `frontend/app/page.tsx`, `chat.tsx`, `drawer.tsx` (the chat and the drawer)
 
 ## Known limits
 
@@ -67,3 +84,5 @@ If you set `API_TOKEN` in the backend, put the same value in `frontend/.env.loca
 - The Verifier has no web search. It reports what the model knows, not checked evidence.
 - Pause takes effect between the agents and the Judge, not in the middle of an answer.
 - Old runs and events are never deleted.
+- Runs from before the `user_message` event show only their original problem as a message.
+- Follow-ups are constraints or Judge feedback, not a conversation.

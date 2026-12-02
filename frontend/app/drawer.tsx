@@ -2,6 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { AGENTS, Agent, ReplyItem, View } from "@/lib/arena";
 import { LOOK, plainError, stateOf } from "./ui";
 
@@ -85,7 +86,7 @@ export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View;
         )}
         {/* react-markdown ignores raw HTML. Images are blocked so output cannot load remote URLs. */}
         <div className="prose-agent mt-4 text-[0.95rem] leading-relaxed">
-          {output?.text ? <Markdown disallowedElements={["img"]}>{output.text}</Markdown>
+          {output?.text ? <Markdown remarkPlugins={[remarkGfm]} disallowedElements={["img"]}>{output.text}</Markdown>
             : <p className="text-muted">{output ? (output.done ? "No answer." : "Writing…") : "Waiting for this agent."}</p>}
         </div>
       </div>

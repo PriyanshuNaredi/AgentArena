@@ -42,7 +42,7 @@ body { @apply bg-floor font-sans text-ink antialiased; }
 .prose-agent a { text-decoration: underline; }
 .prose-agent hr { border-color: var(--color-line); }
 .prose-agent table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9em; }
-.prose-agent th, .prose-agent td { border: 1px solid var(--color-line); padding: 0.25rem 0.5rem; text-align: left; }
+.prose-agent th, .prose-agent td { border: 1px solid var(--color-line); padding: 0.25rem 0.5rem; text-align: left; min-width: 7rem; overflow-wrap: normal; }
 .prose-agent code { background: var(--color-floor); border-radius: 4px; padding: 0 0.25rem; font-size: 0.9em; }
 .prose-agent pre { overflow-x: auto; background: var(--color-floor); border-radius: 6px; padding: 0.6rem 0.75rem; }
 .prose-agent pre code { background: none; padding: 0; }
