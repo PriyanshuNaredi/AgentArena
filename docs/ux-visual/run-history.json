@@ -1,0 +1,22 @@
+{
+  "date": "2025-12-02",
+  "surface": "/ (single-route chat app, AgentArena)",
+  "branch": "ux-visual/run1",
+  "note": "One branch with per-cluster commits instead of one branch per cluster (solo repo, sequential clusters).",
+  "clusters": [
+    {"id": "c4-layout", "status": "implemented", "commit": "dcaabe2", "verified": "verification/c4-layout.md"},
+    {"id": "c1-form-copy", "status": "implemented", "commit": "see git log", "verified": "verification/c1-form-copy.md"},
+    {"id": "c2-targets", "status": "implemented", "verified": "verification/c2-targets.md"},
+    {"id": "c3-type-scale", "status": "implemented", "verified": "verification/c3-type-scale.md"},
+    {"id": "c5-drawer", "status": "implemented", "verified": "verification/c5-drawer.md"},
+    {"id": "c6-cancel", "status": "implemented", "verified": "verification/c6-cancel.md"},
+    {"id": "c7-mobile-composer", "status": "merged into c4-layout"},
+    {"id": "c8-placement-polish", "status": "deferred", "reason": "P3 polish; same form area as c1, revisit after c1 lands"}
+  ],
+  "coverageGaps": [
+    "live streaming state audited only transiently",
+    "failed-run state audited via code only",
+    "multi-round timelines not audited (LLM cost)",
+    "light theme verified by token review, not screenshots"
+  ]
+}
