@@ -20,7 +20,7 @@ export function Composer(p: Props) {
   const canStart = !busy && p.problem.trim().length >= 10 && !inProgress;
   const askHint = status !== "completed" ? "Ask the Judge needs a completed run."
     : g.agent ? "Clear the redirect to ask the Judge."
-    : !g.constraint.trim() ? "Write feedback to ask the Judge." : "";
+    : !g.constraint.trim() ? "Write feedback first." : "";
 
   return (
     <div className="space-y-3 border-t border-line bg-floor py-4 pb-5">
@@ -55,16 +55,16 @@ export function Composer(p: Props) {
 
       {p.hasRun && inProgress && (
         <p className="text-sm text-muted">
-          {status === "paused" ? "Paused. Continue or rerun from the Judge's reply above."
-            : "Debate in progress. Pause or cancel from the Judge's reply above."}
+          {status === "paused" ? "Paused. Continue or rerun in the card above."
+            : "Debate in progress. Pause or cancel in the card above."}
         </p>
       )}
 
       {p.hasRun && !inProgress && (
         <>
-          <Labeled text="Constraint or feedback">
+          <Labeled text="Feedback or constraint">
             <textarea className={field} rows={2} maxLength={1000} value={g.constraint}
-              aria-label="Constraint or feedback" placeholder="Feedback for the Judge, or a constraint for a new debate"
+              aria-label="Feedback or constraint"
               onChange={(e) => g.setConstraint(e.target.value)} />
           </Labeled>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -84,13 +84,14 @@ export function Composer(p: Props) {
               </div>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <button className={secondary} disabled={busy || !!askHint} onClick={p.onAsk}>Ask the Judge</button>
             <button className={primary} disabled={busy} onClick={p.onAgain}>Debate again</button>
+            {askHint && <span className="text-sm text-muted">{askHint}</span>}
           </div>
-          <p className="text-sm text-muted">
-            {askHint ? `${askHint} ` : ""}Debate again runs all three agents; your text becomes a constraint.
-          </p>
+          {g.agent && (
+            <p className="text-sm text-muted">Debate again reruns all three agents; your text becomes a constraint.</p>
+          )}
         </>
       )}
     </div>
