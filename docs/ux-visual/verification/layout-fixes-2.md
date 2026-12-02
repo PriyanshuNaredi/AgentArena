@@ -44,3 +44,15 @@ desktop. Screenshots: `shots/v-*-{light,dark}-{closed,open}.png`, `v-1440-dark-r
 `npx tsc --noEmit` and `npm run build` pass — the build was rerun after the final scrollbar CSS
 edit (the advisor caught that the earlier build predated it). Mock runs written to the shared dev
 DB (`backend/data/app.db`) — two test runs labelled "mock" remain there.
+
+## Follow-up fix — auto-grow scrollbar (same day)
+`GrowTextarea` set `height = scrollHeight`, which excludes the textarea's 2px borders, so the
+box was 2px short and a vertical scrollbar appeared wherever classic scrollbars render.
+Fixed: height is now measured with the element collapsed and the border box added back
+(`offsetHeight - clientHeight`), and `overflow-y` stays `hidden` until the 5-row cap is hit,
+then switches to `auto`. Verified at 1440x900 (empty 46px, 2 lines 86px, 8 lines capped 124px
+with `overflow-y: auto`, after sending back to 46px — `scrollHeight == clientHeight` in every
+growing state, i.e. no clipping and no scrollbar) and under a 125% root-zoom proxy (46/86/124
+css-px, same overflow behavior; this environment has no real browser-zoom control and renders
+overlay scrollbars, so classic-scrollbar rendering itself could not be observed here — with
+`overflow-y: hidden` below the cap no scrollbar can appear regardless).

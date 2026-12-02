@@ -16,6 +16,9 @@ type Props = {
 const MAX_ROWS_PX = 124; // about five text rows at text-sm with p-3
 
 // One-row textarea that grows with its content up to about five rows.
+// scrollHeight excludes the element's borders, so the border box is added back
+// (offsetHeight - clientHeight); overflow stays hidden until the cap is reached
+// so no scrollbar can appear while the field is growing.
 function GrowTextarea(p: {
   value: string; onChange: (v: string) => void; ariaLabel: string; placeholder: string;
   maxLength?: number; onKeyDown?: (e: ReactKeyboardEvent<HTMLTextAreaElement>) => void;
@@ -24,8 +27,12 @@ function GrowTextarea(p: {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, MAX_ROWS_PX)}px`;
+    el.style.height = "0px";
+    const borders = el.offsetHeight - el.clientHeight;
+    const needed = el.scrollHeight + borders;
+    const capped = needed > MAX_ROWS_PX;
+    el.style.height = `${Math.min(needed, MAX_ROWS_PX)}px`;
+    el.style.overflowY = capped ? "auto" : "hidden";
   }, [p.value]);
   return (
     <textarea ref={ref} rows={1} maxLength={p.maxLength} value={p.value} aria-label={p.ariaLabel}
