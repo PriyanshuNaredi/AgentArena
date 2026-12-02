@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      API_TOKEN: ${API_TOKEN:?set API_TOKEN in .env}
+    volumes: [arena-data:/srv/data]
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://api:8000
+      API_TOKEN: ${API_TOKEN:?set API_TOKEN in .env}
+    # Local only. The UI has no login, so add authentication before exposing it.
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  arena-data:

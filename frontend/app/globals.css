@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  /* Each token is light-dark(light value, dark value). The scheme comes from color-scheme below. */
+  --color-floor: light-dark(#e9ecf2, #0f1218);      /* page */
+  --color-surface: light-dark(#ffffff, #181c25);    /* cards and fields */
+  --color-ink: light-dark(#171a26, #e8ebf3);        /* text */
+  --color-muted: light-dark(#555c6e, #a4abbc);
+  --color-line: light-dark(#cdd2de, #2f3545);
+  --color-action: light-dark(#171a26, #e8ebf3);     /* primary button */
+  --color-on-action: light-dark(#ffffff, #0f1218);
+  /* The Judge's surface: dark block on the light page, light block on the dark page. */
+  --color-bench: light-dark(#211d3a, #dde2ee);
+  --color-on-bench: light-dark(#ffffff, #12151d);
+  --color-proposer: light-dark(#2b50c8, #86a2f5);
+  --color-skeptic: light-dark(#b62e4c, #f08aa0);
+  --color-verifier: light-dark(#0d7263, #4fb9a4);
+  /* Score bars sit on the bench, so they swap the other way. */
+  --color-bar-proposer: light-dark(#8ea6ff, #2b50c8);
+  --color-bar-skeptic: light-dark(#ff93a8, #b62e4c);
+  --color-bar-verifier: light-dark(#6fd8c5, #0d7263);
+}
+
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+body { @apply bg-floor font-sans text-ink antialiased; }
+:focus-visible { outline: 3px solid var(--color-proposer); outline-offset: 2px; }
+
+.prose-agent > * + * { margin-top: 0.7rem; }
+.prose-agent ul { list-style: disc; padding-left: 1.15rem; }
+.prose-agent ol { list-style: decimal; padding-left: 1.3rem; }
+.prose-agent li + li { margin-top: 0.3rem; }
+.prose-agent { overflow-wrap: anywhere; }
+.prose-agent h1, .prose-agent h2, .prose-agent h3, .prose-agent h4 { font-weight: 700; font-size: 1rem; margin-top: 1.1rem; }
+.prose-agent blockquote { border-left: 3px solid var(--color-line); padding-left: 0.8rem; color: var(--color-muted); }
+.prose-agent a { text-decoration: underline; }
+.prose-agent hr { border-color: var(--color-line); }
+.prose-agent table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9em; }
+.prose-agent th, .prose-agent td { border: 1px solid var(--color-line); padding: 0.25rem 0.5rem; text-align: left; }
+.prose-agent code { background: var(--color-floor); border-radius: 4px; padding: 0 0.25rem; font-size: 0.9em; }
+.prose-agent pre { overflow-x: auto; background: var(--color-floor); border-radius: 6px; padding: 0.6rem 0.75rem; }
+.prose-agent pre code { background: none; padding: 0; }
+
+@keyframes working { 50% { opacity: 0.25; } }
+.working { animation: working 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .working { animation: none; } }
