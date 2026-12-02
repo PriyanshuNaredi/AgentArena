@@ -56,3 +56,13 @@ growing state, i.e. no clipping and no scrollbar) and under a 125% root-zoom pro
 css-px, same overflow behavior; this environment has no real browser-zoom control and renders
 overlay scrollbars, so classic-scrollbar rendering itself could not be observed here — with
 `overflow-y: hidden` below the cap no scrollbar can appear regardless).
+
+Advisor follow-up: an explicit eight-line input (8 newline-separated lines, value verified) was
+then checked: before the boundary fix the box capped at 124px with a 2px scroll at exactly five
+lines (the cap counted content rows but the box adds 2px of borders). The cap now includes the
+border box (`maxBox = 124 + borders`), so: 4 lines -> 106px hidden; exactly 5 lines -> 126px,
+`overflow-y: hidden`, `scrollHeight == clientHeight` (no scroll); 6 and 8 lines -> 126px,
+`overflow-y: auto`, `scrollHeight` 144/184 vs `clientHeight` 124. Empty state unchanged (46px,
+hidden). Real browser zoom and classic-scrollbar rendering remain unverified (no zoom control
+and overlay scrollbars in this environment) — the 125% root-zoom proxy and the `overflow-y:
+hidden`-below-cap design bound the risk, but they are a proxy, not the real thing.

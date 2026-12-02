@@ -30,8 +30,11 @@ function GrowTextarea(p: {
     el.style.height = "0px";
     const borders = el.offsetHeight - el.clientHeight;
     const needed = el.scrollHeight + borders;
-    const capped = needed > MAX_ROWS_PX;
-    el.style.height = `${Math.min(needed, MAX_ROWS_PX)}px`;
+    // The cap counts text rows; the border box sits on top of it, so exactly
+    // MAX_ROWS_PX worth of rows fits without scrolling.
+    const maxBox = MAX_ROWS_PX + borders;
+    const capped = needed > maxBox;
+    el.style.height = `${Math.min(needed, maxBox)}px`;
     el.style.overflowY = capped ? "auto" : "hidden";
   }, [p.value]);
   return (
