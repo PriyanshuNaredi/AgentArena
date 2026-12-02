@@ -247,26 +247,25 @@ docs/screenshots/  The images used in this README
 
 ## Key design decisions
 
-Six decisions shape the codebase. The full list, with costs, is in
-[DECISIONS.md](DECISIONS.md).
+Six decisions shape the codebase:
 
-- [LangGraph for orchestration](DECISIONS.md#d1-langgraph-stategraph-for-orchestration):
-  parallel branches, a join, a human pause and saved state in one framework.
-- [A failed agent does not fail the run](DECISIONS.md#d5-a-failed-agent-does-not-fail-the-run):
-  the Judge scores whoever succeeded.
-- [Runs execute in background tasks](DECISIONS.md#d7-runs-execute-in-background-tasks-one-process):
-  a closed browser tab does not kill a debate, at the cost of one process only.
-- [Persisted event log behind SSE](DECISIONS.md#d8-persisted-event-log-behind-sse):
-  reconnect and refresh rebuild the screen from the same log.
-- [Pause as two nodes](DECISIONS.md#d11-pause-as-two-nodes):
-  the pause decision is made once, so a changed flag cannot skip the interrupt.
-- [Follow-ups are constraints or Judge feedback](DECISIONS.md#d23-follow-ups-are-constraints-or-judge-feedback):
-  the UI never pretends the agents are in a chat with you.
+- LangGraph for orchestration: parallel branches, a join, a human pause and saved state in one
+  framework.
+- A failed agent does not fail the run: each agent catches its own errors, and the Judge scores
+  whoever succeeded.
+- Runs execute in background tasks: a closed browser tab does not kill a debate, at the cost of
+  one process only.
+- The event log is persisted behind SSE: reconnect and refresh rebuild the screen from the same
+  log.
+- Pause is two nodes: the pause decision is made once, so a changed flag cannot skip the
+  interrupt.
+- Follow-ups are constraints or Judge feedback: the UI never pretends the agents are in a chat
+  with you.
 
 ## Known limits
 
 - No user accounts. Anyone who can open the web UI can spend your API credits.
-- One backend process only (see DECISIONS.md, D7).
+- One backend process only.
 - The Verifier has no web search. It reports what the model knows, not checked evidence.
 - Pause takes effect between the agents and the Judge, not in the middle of an answer.
 - Old runs and events are never deleted.
