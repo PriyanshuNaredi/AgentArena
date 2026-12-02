@@ -10,11 +10,15 @@ for the duration; both restored afterwards — no real model calls).
 - Measured at 1440x900 / 1366x650 / 390x844: scroll container right edge = 1440 / 1366 / 390 (= window width).
 - Alignment measured (h1 x == first message card x == composer card x): 356/356/356 (1440 closed),
   104/104/104 (1440 drawer open), 319/319/319 (1366 closed), 67/67/67 (1366 open), 20/20/20 (390).
-- Styling: `.scroll-thin` in `globals.css` — 8px `::-webkit-scrollbar`, thumb `--color-line`,
-  transparent track (theme tokens, correct in both themes). Applied to the timeline and the drawer.
-- Limitation: this headless Chrome renders overlay scrollbars and ignores `::-webkit-scrollbar`,
-  so the thumb could not be captured in screenshots. On headed Chromium the styled bar is the
-  classic always-visible 8px bar at the window edge. Geometry (container at the edge) is measured.
+- Styling: `.scroll-thin` in `globals.css` — standard `scrollbar-width: thin` +
+  `scrollbar-color: var(--color-line) transparent` (Firefox and current Chromium), with
+  8px `::-webkit-scrollbar` rules (thumb `--color-line`, transparent track) as the fallback
+  for older Chromium/Edge. Applied to the timeline and the drawer.
+- Styling verified via computed style in both themes on the final code:
+  light `scrollbar-color: rgb(205,210,222)` (= `--color-line` light #cdd2de), dark
+  `rgb(47,53,69)` (= #2f3545), `scrollbar-width: thin` in both; container right edge = window
+  edge (1440). This headless Chrome renders overlay scrollbars, so the thumb itself does not
+  appear in screenshots; on headed Chromium/Firefox the thin themed bar shows at the edge.
 
 ## Fix 2 — compact composer card
 - One card (`rounded-2xl border bg-surface p-3`): one-row textarea growing to a 124px cap
@@ -37,5 +41,6 @@ desktop. Screenshots: `shots/v-*-{light,dark}-{closed,open}.png`, `v-1440-dark-r
 `v-1440-light-scrollbar.png`.
 
 ## Checks
-`npx tsc --noEmit` and `npm run build` pass. Mock runs written to the shared dev DB
-(`backend/data/app.db`) — two test runs labelled "mock" remain there.
+`npx tsc --noEmit` and `npm run build` pass — the build was rerun after the final scrollbar CSS
+edit (the advisor caught that the earlier build predated it). Mock runs written to the shared dev
+DB (`backend/data/app.db`) — two test runs labelled "mock" remain there.
