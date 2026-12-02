@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AGENTS, Agent, Status } from "@/lib/arena";
 import type { Guidance } from "./chat";
-import { Labeled, field, primary, secondary } from "./ui";
+import { field, primary, secondary } from "./ui";
 
 type Props = {
   hasRun: boolean; status: Status; busy: boolean; error: string;
@@ -12,8 +13,30 @@ type Props = {
   onStart: () => void; onAsk: () => void; onAgain: () => void;
 };
 
-// The box at the bottom. Before a run it takes the problem. Once a run has ended it offers the two
-// follow-ups. While the run is going or paused, the controls live in the Judge's reply instead.
+const MAX_ROWS_PX = 124; // about five text rows at text-sm with p-3
+
+// One-row textarea that grows with its content up to about five rows.
+function GrowTextarea(p: {
+  value: string; onChange: (v: string) => void; ariaLabel: string; placeholder: string;
+  maxLength?: number; onKeyDown?: (e: ReactKeyboardEvent<HTMLTextAreaElement>) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_ROWS_PX)}px`;
+  }, [p.value]);
+  return (
+    <textarea ref={ref} rows={1} maxLength={p.maxLength} value={p.value} aria-label={p.ariaLabel}
+      placeholder={p.placeholder} onChange={(e) => p.onChange(e.target.value)} onKeyDown={p.onKeyDown}
+      className={`${field} resize-none`} />
+  );
+}
+
+// The box at the bottom: one compact card. Before a run it takes the problem. Once a run has
+// ended it offers the two follow-ups. While the run is going or paused, the controls live in
+// the Judge's reply instead. Labels are aria-labels; the placeholder carries the visible hint.
 export function Composer(p: Props) {
   const { status, busy, guidance: g } = p;
   const inProgress = status === "running" || status === "paused";
@@ -23,23 +46,20 @@ export function Composer(p: Props) {
     : !g.constraint.trim() ? "Write feedback first." : "";
 
   return (
-    <div className="space-y-3 border-t border-line bg-floor py-4 pb-5">
-      {p.error && <p role="alert" className="rounded-lg border border-skeptic bg-surface p-3 text-sm text-skeptic">{p.error}</p>}
+    <div className="space-y-2 rounded-2xl border border-line bg-surface p-3">
+      {p.error && <p role="alert" className="rounded-lg border border-skeptic p-3 text-sm text-skeptic">{p.error}</p>}
 
       {!p.hasRun && (
         <>
-          <Labeled text="Problem">
-            <textarea className={field} rows={3} maxLength={4000} value={p.problem} aria-label="Problem"
-              placeholder="What should they debate? At least 10 characters."
-              onChange={(e) => p.setProblem(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing && canStart) {
-                  e.preventDefault();
-                  p.onStart();
-                }
-              }} />
-          </Labeled>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <GrowTextarea value={p.problem} onChange={p.setProblem} ariaLabel="Problem" maxLength={4000}
+            placeholder="What should they debate? At least 10 characters."
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing && canStart) {
+                e.preventDefault();
+                p.onStart();
+              }
+            }} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <button className={primary} onClick={p.onStart} disabled={!canStart}>Start debate</button>
             <label className="flex min-h-10 items-center gap-2 text-sm">
               <input type="checkbox" className="size-5 accent-ink" checked={p.review}
@@ -62,36 +82,25 @@ export function Composer(p: Props) {
 
       {p.hasRun && !inProgress && (
         <>
-          <Labeled text="Feedback or constraint">
-            <textarea className={field} rows={2} maxLength={1000} value={g.constraint}
-              aria-label="Feedback or constraint"
-              onChange={(e) => g.setConstraint(e.target.value)} />
-          </Labeled>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <Labeled text="Agent to redirect">
-              <select className={`${field} sm:w-52`} value={g.agent} aria-label="Agent to redirect"
-                onChange={(e) => g.setAgent(e.target.value as Agent | "")}>
-                <option value="">No redirect</option>
-                {AGENTS.map((a) => <option key={a} value={a}>Redirect {a}</option>)}
-              </select>
-            </Labeled>
+          <GrowTextarea value={g.constraint} onChange={g.setConstraint} ariaLabel="Feedback or constraint"
+            maxLength={1000} placeholder="Add feedback or a constraint" />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <select value={g.agent} aria-label="Agent to redirect"
+              onChange={(e) => g.setAgent(e.target.value as Agent | "")}
+              className={`${field} h-10 w-full py-0 sm:w-44`}>
+              <option value="">Redirect: none</option>
+              {AGENTS.map((a) => <option key={a} value={a}>Redirect {a}</option>)}
+            </select>
             {g.agent && (
-              <div className="flex-1">
-                <Labeled text="Instruction">
-                  <input className={field} maxLength={1000} value={g.instruction} aria-label="Instruction"
-                    placeholder="New instruction for this agent" onChange={(e) => g.setInstruction(e.target.value)} />
-                </Labeled>
-              </div>
+              <input value={g.instruction} aria-label="Instruction" maxLength={1000}
+                placeholder="New instruction for this agent"
+                onChange={(e) => g.setInstruction(e.target.value)}
+                className={`${field} h-10 w-full py-0 sm:w-auto sm:min-w-0 sm:flex-1`} />
             )}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <button className={secondary} disabled={busy || !!askHint} onClick={p.onAsk}>Ask the Judge</button>
             <button className={primary} disabled={busy} onClick={p.onAgain}>Debate again</button>
             {askHint && <span className="text-sm text-muted">{askHint}</span>}
           </div>
-          {g.agent && (
-            <p className="text-sm text-muted">Debate again reruns all three agents; your text becomes a constraint.</p>
-          )}
         </>
       )}
     </div>

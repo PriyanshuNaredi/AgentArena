@@ -45,7 +45,7 @@ export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View;
   return (
     <aside id={DRAWER_ID} aria-label="Round details" ref={pane} onScroll={track}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
-      className="fixed inset-0 z-30 overflow-y-auto bg-floor p-5 lg:static lg:z-auto lg:h-full lg:rounded-2xl lg:border lg:border-line lg:bg-surface">
+      className="scroll-thin fixed inset-0 z-30 overflow-y-auto bg-floor p-5 lg:static lg:z-auto lg:mr-5 lg:h-full lg:rounded-2xl lg:border lg:border-line lg:bg-surface">
       <div className="sticky top-0 -mx-5 z-10 bg-floor px-5 pb-3 pt-5 lg:bg-surface lg:rounded-t-2xl">
         <div className="flex items-start justify-between gap-3">
           <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-offset-4">

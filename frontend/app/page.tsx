@@ -136,13 +136,16 @@ export default function Home() {
   const g = { constraint, setConstraint, agent, setAgent, instruction, setInstruction };
   const started = !!runId || items.length > 0;
 
-  // App shell: fixed-height column — header, scrolling timeline, docked composer. The chat
-  // column scrolls internally so the composer is always on screen (L1/L2); the drawer is a
-  // full-height pane at lg+ and a fixed overlay below it.
+  // App shell: fixed-height column — header, scrolling timeline, docked composer. The scroll
+  // container spans the full app width so the scrollbar sits at the window edge; messages,
+  // header and composer share one centred column (COL). The drawer is a full-height pane at
+  // lg+ and a fixed overlay below it.
+  const COL = "mx-auto w-full max-w-3xl px-5";
+  const COLS = drawerReply ? "lg:grid-cols-[minmax(0,1fr)_30rem]" : "";
   return (
-    <main className="mx-auto flex h-dvh max-w-[88rem] flex-col px-5 pt-5">
-      <header className={`grid shrink-0 gap-6 pb-4 ${drawerReply ? "lg:grid-cols-[minmax(0,1fr)_30rem]" : ""}`}>
-        <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-wrap items-start justify-between gap-4">
+    <main className="flex h-dvh flex-col">
+      <header className={`grid shrink-0 gap-6 pb-3 pt-5 ${COLS}`}>
+        <div className={`${COL} flex min-w-0 flex-wrap items-start justify-between gap-4`}>
           <div>
           <h1 className={`font-display font-extrabold tracking-tight ${started ? "text-2xl" : "text-4xl sm:text-5xl"}`}>
             AgentArena
@@ -160,11 +163,12 @@ export default function Home() {
         </div>
       </header>
 
-      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-6 ${drawerReply ? "lg:grid-cols-[minmax(0,1fr)_30rem]" : ""}`}>
-        <div inert={narrow && !!drawerReply} className="mx-auto flex h-full w-full max-w-3xl min-w-0 flex-col">
+      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-6 ${COLS}`}>
+        <section inert={narrow && !!drawerReply} className="flex h-full min-h-0 flex-col">
           <p role="status" aria-live="polite" className="sr-only">{spoken}</p>
 
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-4">
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+            <div className={`${COL} space-y-4 pb-4`}>
             {!started && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted">Try one:</span>
@@ -184,14 +188,17 @@ export default function Home() {
                   onCancel={() => send("cancel", {})}
                   onResume={(action) => send("resume", { action, ...guidance() })} />)}
             <div ref={end} className="scroll-mb-4" />
+            </div>
           </div>
 
-          <Composer hasRun={started} status={status} busy={busy} error={error}
-            problem={problem} setProblem={setProblem} review={review} setReview={setReview} guidance={g}
-            onStart={start}
-            onAsk={() => send("followup", { action: "reconsider", constraint })}
-            onAgain={() => send("followup", { action: "new_round", ...guidance() })} />
-        </div>
+          <div className={`${COL} pb-4 pt-2`}>
+            <Composer hasRun={started} status={status} busy={busy} error={error}
+              problem={problem} setProblem={setProblem} review={review} setReview={setReview} guidance={g}
+              onStart={start}
+              onAsk={() => send("followup", { action: "reconsider", constraint })}
+              onAgain={() => send("followup", { action: "new_round", ...guidance() })} />
+          </div>
+        </section>
 
         {drawerReply && <Drawer key={drawerReply.id} reply={drawerReply} view={view} onClose={closeDrawer} />}
       </div>
