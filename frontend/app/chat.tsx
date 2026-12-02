@@ -103,7 +103,8 @@ function Progress(p: ReplyProps) {
       <ul className="mt-3 space-y-2">
         {AGENTS.map((a) => {
           const out = round?.agents[a];
-          const state = stateOf(out, live);
+          // A cancelled run freezes each output's own done flag; the run-level state wins.
+          const state = reply.end === "cancelled" ? "stopped" : stateOf(out, live);
           return (
             <li key={a}>
               <div className="flex items-center gap-3 text-sm">

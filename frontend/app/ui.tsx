@@ -111,7 +111,7 @@ export function CancelButton({ disabled, onConfirm }: { disabled: boolean; onCon
           setArmed(false);
           onConfirm();
         }}>
-        {armed ? "Confirm cancel" : "Cancel"}
+        {armed ? "Confirm cancel" : "Cancel run"}
       </button>
       {armed && <span role="status" className="text-sm text-muted">Click again to cancel this run.</span>}
     </>
