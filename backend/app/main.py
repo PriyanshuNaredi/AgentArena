@@ -62,6 +62,11 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
             raise HTTPException(404, "Run not found")
         return run
 
+    def user_message(action: str, text: str, agent: str | None = None, instruction: str = "", **extra):
+        """What the person asked for. Published after the request is accepted, before the run's own events."""
+        return {"type": "user_message", "action": action, "text": text.strip(),
+                "agent": agent, "instruction": instruction.strip(), **extra}
+
     def require_capacity(runner: Runner):
         if not runner.has_capacity():
             raise HTTPException(429, "Too many active runs, try again shortly")
@@ -83,6 +88,8 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
             created.append(now)
             run_id = uuid.uuid4().hex
             await store.create_run(run_id, body.problem, body.review_before_judge)
+            await runner.publish(run_id, user_message(
+                "create", body.problem, review_before_judge=body.review_before_judge))
             runner.start(run_id, {"problem": body.problem, "mode": "debate"})
         return {"id": run_id}
 
@@ -111,6 +118,8 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
                 await check_limits(request, run_id, "new_round")
             if not await store.transition(run_id, ("paused",), "running"):
                 raise HTTPException(409, "Run is not paused")
+            await runner.publish(run_id, user_message(
+                body.action, body.constraint, body.agent, body.instruction))
             runner.start(run_id, Command(resume=body.model_dump()))
         return {"id": run_id}
 
@@ -144,6 +153,8 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
             if not await store.transition(
                     run_id, ("completed", "failed", "cancelled"), "running"):
                 raise HTTPException(409, "Run is still active")
+            await runner.publish(run_id, user_message(
+                body.action, body.constraint, body.agent, body.instruction))
             runner.start(run_id, update)
         return {"id": run_id}
 

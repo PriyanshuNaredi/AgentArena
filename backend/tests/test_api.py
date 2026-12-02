@@ -177,3 +177,69 @@ def test_cancel_a_paused_run_then_new_round(client):
     client.post(f"/api/runs/{run_id}/followup", json={"action": "new_round"})
     run = wait(client, run_id, "completed", "paused", "failed")
     assert run["status"] == "completed" and run["state"]["round"] == 2
+
+
+def user_messages(client, run_id):
+    return [e for e in events(client, run_id) if e["type"] == "user_message"]
+
+
+def test_create_publishes_user_message_before_the_runs_own_events(client):
+    run_id = start(client, review_before_judge=True)
+    wait(client, run_id, "paused")
+    log = events(client, run_id)
+    assert log[0] == {"type": "user_message", "action": "create", "text": PROBLEM,
+                      "agent": None, "instruction": "", "review_before_judge": True}
+    assert log[1] == {"type": "status", "status": "running"}
+
+
+def test_resume_and_followup_publish_what_the_person_asked_for(client):
+    run_id = start(client, review_before_judge=True)
+    wait(client, run_id, "paused")
+    client.post(f"/api/runs/{run_id}/resume", json={
+        "action": "rerun", "constraint": " Budget is tiny ", "agent": "skeptic", "instruction": "Focus on cost"})
+    wait(client, run_id, "completed")  # a pause request applies to one execution only
+    client.post(f"/api/runs/{run_id}/followup", json={"action": "reconsider", "constraint": "Weigh cost"})
+    wait(client, run_id, "completed")
+    client.post(f"/api/runs/{run_id}/followup", json={"action": "new_round", "constraint": "EU only"})
+    wait(client, run_id, "completed")
+    other = start(client, review_before_judge=True)
+    wait(client, other, "paused")
+    client.post(f"/api/runs/{other}/resume", json={"action": "judge"})
+    wait(client, other, "completed")
+    assert [(m["action"], m["text"]) for m in user_messages(client, other)] == [("create", PROBLEM), ("judge", "")]
+
+    sent = [(m["action"], m["text"], m["agent"], m["instruction"]) for m in user_messages(client, run_id)]
+    assert sent == [
+        ("create", PROBLEM, None, ""),
+        ("rerun", "Budget is tiny", "skeptic", "Focus on cost"),
+        ("reconsider", "Weigh cost", None, ""),
+        ("new_round", "EU only", None, ""),
+    ]
+    # Every message comes right before the status event that opens its execution.
+    log = events(client, run_id)
+    for i, e in enumerate(log):
+        if e["type"] == "user_message":
+            assert log[i + 1] == {"type": "status", "status": "running"}
+
+
+def test_rejected_requests_publish_no_user_message(tmp_path):
+    with TestClient(create_app(settings(tmp_path, max_rounds=1), MockLLM(delay=0.001))) as c:
+        run_id = start(c)
+        wait(c, run_id, "completed")
+        assert c.post(f"/api/runs/{run_id}/followup", json={"action": "reconsider"}).status_code == 422
+        assert c.post(f"/api/runs/{run_id}/followup", json={"action": "new_round"}).status_code == 409
+        assert c.post(f"/api/runs/{run_id}/resume", json={"action": "judge"}).status_code == 409
+        assert [m["action"] for m in user_messages(c, run_id)] == ["create"]
+
+
+def test_run_without_user_message_still_loads(tmp_path):
+    import sqlite3
+    with TestClient(create_app(settings(tmp_path), MockLLM(delay=0.001))) as c:
+        run_id = start(c)
+        wait(c, run_id, "completed")
+        with sqlite3.connect(tmp_path / "app.db") as db:  # what a run from before this event looks like
+            db.execute("DELETE FROM events WHERE data LIKE '%\"user_message\"%'")
+        assert c.get(f"/api/runs/{run_id}").json()["problem"] == PROBLEM
+        log = events(c, run_id)
+        assert log[0]["type"] == "status" and not user_messages(c, run_id)
+        assert log[-1] == {"type": "status", "status": "completed"}
