@@ -9,11 +9,20 @@ import { LOOK, plainError, stateOf } from "./ui";
 export const DRAWER_ID = "details-drawer";
 
 // Everything behind one reply: per-agent score and full answer, then the Judge's open questions.
-// Full screen below the lg breakpoint, a side panel above it.
+// Full screen below the lg breakpoint, a side pane above it. The header (title, tabs, score bar)
+// sticks to the top of the panel so the reading anchor stays visible while the answer scrolls.
 export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View; onClose: () => void }) {
   const [tab, setTab] = useState<Agent>("proposer");
   const heading = useRef<HTMLHeadingElement>(null);
+  const pane = useRef<HTMLElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
   useEffect(() => heading.current?.focus(), []);
+
+  function track() {
+    const el = pane.current;
+    if (el) setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  }
+  useEffect(track, [tab, reply]);
 
   const round = reply.round ? view.rounds[reply.round] : undefined;
   const verdict = reply.verdict;
@@ -34,39 +43,37 @@ export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View;
   const score = verdict?.scores.find((s) => s.agent === tab);
 
   return (
-    <aside id={DRAWER_ID} aria-label="Round details"
+    <aside id={DRAWER_ID} aria-label="Round details" ref={pane} onScroll={track}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
       className="fixed inset-0 z-30 overflow-y-auto bg-floor p-5 lg:static lg:z-auto lg:h-full lg:rounded-2xl lg:border lg:border-line lg:bg-surface">
-      <div className="flex items-start justify-between gap-3">
-        <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-offset-4">
-          Round {reply.round ?? "…"} details
-        </h2>
-        <button className="rounded-full border border-ink/25 px-4 py-1.5 text-sm font-semibold hover:border-ink" onClick={onClose}>
-          Close details
-        </button>
-      </div>
+      <div className="sticky top-0 -mx-5 z-10 bg-floor px-5 pb-3 pt-5 lg:bg-surface lg:rounded-t-2xl">
+        <div className="flex items-start justify-between gap-3">
+          <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-offset-4">
+            Round {reply.round ?? "…"} details
+          </h2>
+          <button className="rounded-full border border-ink/25 px-4 py-1.5 text-sm font-semibold hover:border-ink" onClick={onClose}>
+            Close details
+          </button>
+        </div>
 
-      <div role="tablist" aria-label="Agents" className="mt-4 flex gap-1 border-b border-line">
-        {AGENTS.map((a) => {
-          const s = verdict?.scores.find((x) => x.agent === a);
-          const state = stateOf(round?.agents[a], live);
-          return (
-            <button key={a} id={`tab-${a}`} role="tab" aria-selected={tab === a} aria-controls="agent-panel"
-              tabIndex={tab === a ? 0 : -1} onClick={() => setTab(a)} onKeyDown={(e) => moveTab(e, a)}
-              className={`-mb-px flex-1 border-b-2 px-2 py-2 text-left text-sm ${
-                tab === a ? "border-ink font-semibold" : "border-transparent text-muted hover:text-ink"}`}>
-              <span className="flex items-center gap-2 capitalize">
-                <span aria-hidden className={`size-2.5 rounded-full ${LOOK[a].dot} ${state === "working" ? "working" : ""}`} />
-                {a}
-              </span>
-              <span className="block text-xs">{s ? `${s.score}/10` : state}</span>
-            </button>
-          );
-        })}
-      </div>
+        <div role="tablist" aria-label="Agents" className="mt-4 flex gap-1 border-b border-line">
+          {AGENTS.map((a) => {
+            const state = stateOf(round?.agents[a], live);
+            return (
+              <button key={a} id={`tab-${a}`} role="tab" aria-selected={tab === a} aria-controls="agent-panel"
+                tabIndex={tab === a ? 0 : -1} onClick={() => setTab(a)} onKeyDown={(e) => moveTab(e, a)}
+                className={`-mb-px flex-1 border-b-2 px-2 py-2 text-left text-sm ${
+                  tab === a ? "border-ink font-semibold" : "border-transparent text-muted hover:text-ink"}`}>
+                <span className="flex items-center gap-2 capitalize">
+                  <span aria-hidden className={`size-2.5 rounded-full ${LOOK[a].dot} ${state === "working" ? "working" : ""}`} />
+                  {a}
+                </span>
+                <span className="block text-xs">{state}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div id="agent-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="mt-4">
-        <p className="text-sm text-muted">{LOOK[tab].role}</p>
         {score && (
           <div className="mt-3">
             <div className="flex justify-between text-sm font-semibold">
@@ -75,9 +82,13 @@ export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View;
             <div className="mt-1 h-2 rounded-full bg-ink/10">
               <div className={`h-2 rounded-full ${LOOK[tab].dot}`} style={{ width: `${score.score * 10}%` }} />
             </div>
-            <p className="mt-2 text-sm">{score.rationale}</p>
           </div>
         )}
+      </div>
+
+      <div id="agent-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="mt-4">
+        <p className="text-sm text-muted">{LOOK[tab].role}</p>
+        {score && <p className="mt-2 text-sm">{score.rationale}</p>}
         {verdict && !score && <p className="mt-3 text-sm text-muted">Not scored.</p>}
         {output?.error && (
           <p role="alert" className="mt-3 rounded-lg border border-skeptic p-3 text-sm text-skeptic">
@@ -99,6 +110,9 @@ export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View;
           </ul>
         </section>
       )}
+
+      {/* Fade over the last screenful when more content sits below the fold. */}
+      {moreBelow && <div aria-hidden className="pointer-events-none sticky bottom-0 -mx-5 h-8 bg-gradient-to-t from-floor to-transparent lg:from-surface" />}
     </aside>
   );
 }
