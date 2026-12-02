@@ -23,7 +23,7 @@ export function Composer(p: Props) {
     : !g.constraint.trim() ? "Write feedback to ask the Judge." : "";
 
   return (
-    <div className="space-y-3 border-t border-line bg-floor py-4 sm:sticky sm:bottom-0 sm:z-10">
+    <div className="space-y-3 border-t border-line bg-floor py-4 pb-5">
       {p.error && <p role="alert" className="rounded-lg border border-skeptic bg-surface p-3 text-sm text-skeptic">{p.error}</p>}
 
       {!p.hasRun && (

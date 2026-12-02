@@ -36,7 +36,7 @@ export function Drawer({ reply, view, onClose }: { reply: ReplyItem; view: View;
   return (
     <aside id={DRAWER_ID} aria-label="Round details"
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
-      className="fixed inset-0 z-30 overflow-y-auto bg-floor p-5 lg:sticky lg:top-4 lg:z-auto lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:rounded-2xl lg:border lg:border-line lg:bg-surface">
+      className="fixed inset-0 z-30 overflow-y-auto bg-floor p-5 lg:static lg:z-auto lg:h-full lg:rounded-2xl lg:border lg:border-line lg:bg-surface">
       <div className="flex items-start justify-between gap-3">
         <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-bold outline-offset-4">
           Round {reply.round ?? "…"} details
