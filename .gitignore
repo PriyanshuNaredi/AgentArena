@@ -10,3 +10,5 @@ node_modules/
 # Python virtualenv
 .venv/
 venv/
+
+DECISIONS.md
