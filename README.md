@@ -273,15 +273,3 @@ Six decisions shape the codebase:
 - Follow-ups are constraints or Judge feedback, not a conversation.
 - The model provider may store prompts and replies (see the privacy note above).
 
-## Next steps
-
-- Give the Verifier web search or another tool, so "verified" means checked evidence.
-- Add user accounts and per-user rate limits.
-- Scale past one process: a Postgres checkpointer, a job queue and Redis pub/sub for signals.
-- Measure whether three agents actually beat one, instead of assuming it.
-
-## Built with AI assistance
-
-This project was built with the help of AI coding assistants. The architecture, decisions and
-code were reviewed and tested by a human, but expect AI-assisted code if you read it line by
-line.
